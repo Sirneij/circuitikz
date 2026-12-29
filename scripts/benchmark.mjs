@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { DEFINITIONS, GROUNDS } from '../src/components.ts';
 import { canonical, connectivityDifference, connectivityOf, convertCircuitikz } from '../src/index.ts';
 import inventory from '../support/inventory.json' with { type: 'json' };
-import { optionLists } from './support.mjs';
+import { blankComments, optionLists } from './support.mjs';
 
 const HEADLINE = ['passive', 'source', 'analog', 'digital'];
 const FAMILIES = [...HEADLINE, 'exe'];
@@ -44,10 +44,10 @@ const POLAR = new Set(DEFINITIONS.filter(([, d]) => ['source', 'diode', 'meter']
 const oneBlank = (text) => text.replace(/\s+/g, ' ');
 /** The name of a key. */
 const keyOf = (item) => oneBlank(item.split('=')[0]);
-/** The name an item can give a part: its key, or in a node the value of `shape=`, without the braces around it. */
-const nameOf = (scope, item) => scope === 'node' && keyOf(item) === 'shape' ? oneBlank(item.slice(item.indexOf('=') + 1)).replace(/^\{(.*)\}$/, '$1') : keyOf(item);
+/** The name an item can give a part: its key, or in a node the value of `shape=`, without the braces and blanks around it. */
+const nameOf = (scope, item) => scope === 'node' && keyOf(item) === 'shape' ? oneBlank(item.slice(item.indexOf('=') + 1)).replace(/^[{ ]+|[} ]+$/g, '') : keyOf(item);
 /** The text without its comments and blanks, to find two copies of one input. */
-const bare = (tex) => tex.replace(/(?<!\\)%.*$/gm, '').replace(/\s+/g, '');
+const bare = (tex) => blankComments(tex).replace(/\s+/g, '');
 const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;
 const round = (value) => Math.round(value * 10000) / 10000;
 
@@ -151,6 +151,14 @@ function caseProblems({ id, family, input, meta }) {
 	return unlisted === undefined ? [] : [`${id} draws ${unlisted}, which the converter does not map, so list it in unmapped.`];
 }
 
+/** The first name in a case's `unmapped` that the converter maps now, wherever the circuit draws it. A name such as `rmeter`
+ * is mapped only with one of the options support/inventory.json gives in `with`. */
+function staleOf({ input, meta: { unmapped = [] } }) {
+	const mapped = ({ scope, items }, name) => KNOWN.has(`${scope}[${name}]`) && (inventory[scope][name].with?.some((option) => items.includes(option)) ?? true);
+	const lists = optionLists(input);
+	return unmapped.find((name) => lists.every((list) => !list.items.some((item) => nameOf(list.scope, item) === name) || mapped(list, name)));
+}
+
 /** The share of the parts `cases` draw that the converter maps, and the ones it does not, most used first. */
 function coverageOf(cases) {
 	const parts = cases.flatMap((c) => partsOf(c.input, c.meta.unmapped)), counts = new Map();
@@ -172,6 +180,7 @@ export function buildReport(cases, deps = DEPENDENCIES) {
 		const { row, errors } = evaluate(benchCase, deps);
 		rows.push(row);
 		if (row.status === 'unreviewed') problems.push(`${row.id} converts, so write the connectivity read on its render in place of unmapped.`);
+		else if (staleOf(benchCase) !== undefined) problems.push(`${row.id} lists ${staleOf(benchCase)} in unmapped, but the converter maps it; take it out, and write the nets when no other is left.`);
 		if (row.status === 'refused' && errors.length === 0) problems.push(`${row.id} is refused, but no diagnostic is an error.`);
 		if (row.control === 'passed') problems.push(`${row.id}: its negative control, with invert turned on one polar part, still has the reviewed nets.`);
 		if (row.split === 'dev') for (const message of new Set(errors.map((error) => error.message))) blockers.set(message, [...(blockers.get(message) ?? []), row.id]);

@@ -77,7 +77,12 @@ describe('the benchmark', () => {
 		});
 
 		it('reads the value of the shape key as TeX does, several blanks as one and without the braces around it', () => {
-			expect(parts('\\node[shape=or  port] {}; \\node[shape={op amp}, red] {}; \\node[shape={and\n\t port}] {}; \\node[shape={{npn}}] {};')).toEqual(['node[or port]', 'node[op amp]', 'node[and port]']);
+			expect(parts('\\node[shape=or  port] {}; \\node[shape={op amp}, red] {}; \\node[shape={and\n\t port}] {};')).toEqual(['node[or port]', 'node[op amp]', 'node[and port]']);
+		});
+
+		// CircuiTikZ 1.8.7 draws an npn for each of these.
+		it.each(['{npn}', '{{npn}}', '{{{npn}}}', '{ npn }', '{\n\tnpn\n}', '{ {npn} }', ' {npn} '])('reads shape=%j as npn', (value) => {
+			expect(parts(`\\node[shape=${value}] {}; \\node[red, shape =${value}, blue] {};`)).toEqual(['node[npn]', 'node[npn]']);
 		});
 
 		it('names nothing in a to[...] that only bends a wire', () => {
@@ -429,6 +434,20 @@ describe('the benchmark', () => {
 				expect(problemsOf([benchCase('dot', wrap('\\draw (0,0) node[circ]{} to[thR] (2,0);'), { connectivity: null, unmapped: ['circ', 'thR'] })])).toEqual(['dot lists circ in unmapped, but draws no such part.']);
 			});
 
+			it('on an unmapped name the converter maps, so no list goes stale when a part is added', () => {
+				const listing = (body, unmapped) => problemsOf([benchCase('old', wrap(body), { connectivity: null, unmapped })]);
+				const stale = (name) => [`old lists ${name} in unmapped, but the converter maps it; take it out, and write the nets when no other is left.`];
+				expect(listing('\\draw (0,0) node[ground]{} to[thR] (2,0);', ['thR', 'ground'])).toEqual(stale('ground'));
+				// rmeter is mapped with t=A or t=V alone (R-4.4.2), so one with another t keeps it in the list.
+				expect(listing('\\draw (0,0) to[rmeter, t = V] (2,0) to[thR] (4,0);', ['rmeter', 'thR'])).toEqual(stale('rmeter'));
+				expect(listing('\\draw (0,0) to[rmeter, t=$+$] (2,0) to[R] (4,0);', ['rmeter'])).toEqual([]);
+				expect(listing('\\draw (0,0) to[rmeter, t=A] (2,0) to[rmeter] (4,0);', ['rmeter'])).toEqual([]);
+				// Refused for another reason, with every part mapped.
+				expect(listing('\\draw (0,0) to[R, wrong=1] (2,0);', ['R'])).toEqual(stale('R'));
+				// The converter maps to[R], but not the node[R] a circuit can define for itself.
+				expect(listing('\\draw (0,0) to[R] (2,0) node[R](A){};', ['R'])).toEqual([]);
+			});
+
 			it('on a part with no mapping that unmapped leaves out', () => {
 				const gate = benchCase('gate', wrap('\\draw (0,0) to[thR] (2,0) node[flipflop JK]{};'), { connectivity: null, unmapped: ['thR'] });
 				expect(problemsOf([gate])).toEqual(['gate draws node[flipflop JK], which the converter does not map, so list it in unmapped.']);
@@ -486,6 +505,13 @@ describe('the benchmark', () => {
 					const bare = (id, body) => benchCase(id, wrap(body), { connectivity: null, unmapped: ['thR'] });
 					expect(problemsOf([bare('one', '\\draw (0,0) to[thR] (2,0);'), bare('two', '  \\draw (0,0)\n\tto[thR] (2,0); % the same')])).toEqual(['two repeats one: the same text, but for blanks and comments.']);
 					expect(problemsOf([bare('one', '\\draw (0,0) to[thR, l=5\\%] (2,0);'), bare('two', '\\draw (0,0) to[thR, l=5\\% x] (2,0);')])).toEqual([]);
+				});
+
+				// `\\\\` is a line break, so the % after it starts a comment; in `\\\\\\%` the last backslash escapes it.
+				it('without nets, when the comment follows a line break', () => {
+					const bare = (id, text) => benchCase(id, wrap(`\\draw (0,0) to[thR] (2,0) node[align=left] {a${text}\nb};`), { connectivity: null, unmapped: ['thR'] });
+					expect(problemsOf([bare('one', '\\\\'), bare('two', '\\\\% a note')])).toEqual(['two repeats one: the same text, but for blanks and comments.']);
+					expect(problemsOf([bare('one', '\\\\\\%'), bare('two', '\\\\\\% no note')])).toEqual([]);
 				});
 
 				it('with a wire written as to[short]', () => expect(copy('\\draw (0,0) to[battery1] (0,2) to[R] (2,2) to[short] (2,0) to [short] (0,0);')).toEqual(REPEATS));

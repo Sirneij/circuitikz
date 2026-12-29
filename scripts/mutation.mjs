@@ -3260,15 +3260,29 @@ const mutants = [
 	{
 		name: "benchmark: a shape may stand in braces",
 		file: 'scripts/benchmark.mjs',
-		from: ".replace(/^\\{(.*)\\}$/, '$1')",
+		from: ".replace(/^[{ ]+|[} ]+$/g, '')",
 		to: "",
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
-		name: "benchmark: only one pair of braces around a shape goes",
+		name: "benchmark: every pair of braces around a shape goes",
 		file: 'scripts/benchmark.mjs',
-		from: ".replace(/^\\{(.*)\\}$/, '$1')",
-		to: ".replace(/[{}]/g, '')",
+		from: "/^[{ ]+|[} ]+$/g",
+		to: "/^ *[{]? *| *[}]? *$/g",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: blanks may stand between a shape and its braces",
+		file: 'scripts/benchmark.mjs',
+		from: "/^[{ ]+|[} ]+$/g",
+		to: "/^[{]+|[}]+$/g",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: the brace after a shape goes too",
+		file: 'scripts/benchmark.mjs',
+		from: "/^[{ ]+|[} ]+$/g",
+		to: "/^[{ ]+|[} ]+$/",
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
@@ -3302,15 +3316,8 @@ const mutants = [
 	{
 		name: "benchmark: a copy without nets may differ in comments",
 		file: 'scripts/benchmark.mjs',
-		from: "tex.replace(/(?<!\\\\)%.*$/gm, '').replace(",
+		from: "blankComments(tex).replace(",
 		to: "tex.replace(",
-		tests: ['tests/benchmark.test.mjs']
-	},
-	{
-		name: "benchmark: an escaped % starts no comment",
-		file: 'scripts/benchmark.mjs',
-		from: "/(?<!\\\\)%.*$/gm",
-		to: "/%.*$/gm",
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
@@ -3367,14 +3374,14 @@ const mutants = [
 		file: 'scripts/support.mjs',
 		from: "/(^|[^\\\\])((?:\\\\\\\\)*)(%.*)$/gm",
 		to: "/(^|[^])((?:\\\\\\\\)*)(%.*)$/gm",
-		tests: ['tests/support-matrix.test.mjs']
+		tests: ['tests/support-matrix.test.mjs', 'tests/benchmark.test.mjs']
 	},
 	{
 		name: "option lists: a % after a line break is a comment",
 		file: 'scripts/support.mjs',
 		from: "((?:\\\\\\\\)*)(%.*)",
 		to: "()(%.*)",
-		tests: ['tests/support-matrix.test.mjs']
+		tests: ['tests/support-matrix.test.mjs', 'tests/benchmark.test.mjs']
 	},
 	{
 		name: "option lists: \\to is an arrow",
@@ -3626,6 +3633,41 @@ const mutants = [
 		file: 'scripts/benchmark.mjs',
 		from: "if (absent !== undefined) return",
 		to: "if (false) return",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: unmapped lists no part the converter maps",
+		file: 'scripts/benchmark.mjs',
+		from: "else if (staleOf(benchCase) !== undefined)",
+		to: "else if (false)",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a name mapped as to[...] can be unmapped as node[...]",
+		file: 'scripts/benchmark.mjs',
+		from: "=> KNOWN.has(`${scope}[${name}]`) && (inventory[scope][name].with?",
+		to: "=> KNOWN.has(`to[${name}]`) && (inventory.to[name].with?",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a name mapped with an option alone is unmapped without it",
+		file: 'scripts/benchmark.mjs',
+		from: "(inventory[scope][name].with?.some((option) => items.includes(option)) ?? true)",
+		to: "true",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a name stays in unmapped while one of its parts is unmapped",
+		file: 'scripts/benchmark.mjs',
+		from: "lists.every((list) => !list.items.some((item) => nameOf(list.scope, item) === name) || mapped(list, name))",
+		to: "lists.some((list) => list.items.some((item) => nameOf(list.scope, item) === name) && mapped(list, name))",
+		tests: ['tests/benchmark.test.mjs']
+	},
+	{
+		name: "benchmark: a case that converts is told to write its nets, not to shorten its list",
+		file: 'scripts/benchmark.mjs',
+		from: "else if (staleOf(benchCase)",
+		to: "if (staleOf(benchCase)",
 		tests: ['tests/benchmark.test.mjs']
 	},
 	{
@@ -4116,6 +4158,20 @@ const mutants = [
 		file: 'scripts/support.mjs',
 		from: "if (!readable(status === 'rejected' ? option.decision : option.treatment))",
 		to: "if (false)",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an option rule without limitations has no such key",
+		file: 'scripts/support.mjs',
+		from: "if (option.limitations !== undefined) out.limitations",
+		to: "out.limitations",
+		tests: ['tests/support-matrix.test.mjs']
+	},
+	{
+		name: "support matrix: an option rule keeps the limitations it names",
+		file: 'scripts/support.mjs',
+		from: "if (option.limitations !== undefined) out.limitations = option.limitations;",
+		to: "",
 		tests: ['tests/support-matrix.test.mjs']
 	},
 	{
