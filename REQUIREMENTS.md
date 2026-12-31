@@ -106,8 +106,8 @@ route the document (R-6.3). That time is core's, and the ceilings of R-2.5.3 bou
 to route. *Proved by the fuzz contract (R-8.3) and the pathological inputs in R-8.3.4.*
 
 **R-2.5.3** Every resource has a ceiling with a diagnostic (`limit`), checked before the work it
-bounds: source length, statements, path elements per statement, components, junctions, distinct
-segment directions, and brace nesting depth. The defaults are constants in one module, each with a
+bounds: source length, statements, path elements per statement, components, junctions, voltage and current
+references (512 combined, from core’s `maxAnnotations`), distinct segment directions and brace nesting depth. Each has a
 test at the ceiling and one past it.
 
 ---
@@ -696,8 +696,7 @@ fixed.
 circuit by its topology. Core may still refuse the document, because schemd draws parts larger than
 CircuiTikZ does at R-5.3.1's scale: two parts close together overlap, or a wire has no room to leave
 a terminal. That is the author's to fix, so it is a `geometry` error at the TeX, not an `internal`
-one. A sheet also has a largest size, which the labels of a drawing count towards. Exactly these six
-wordings of core's are translated:
+one. A sheet also has a largest size, which the labels of a drawing count towards. The six size and routing refusals are listed below.
 
 | Core says | Diagnostic |
 | --- | --- |
@@ -707,6 +706,9 @@ wordings of core's are translated:
 | `No orthogonal route from X.p to Y.q clears every component and earlier trace` | the same |
 | `X.p and Y.q sit too close to route apart as separate nets` | the same |
 | `The drawing spans WxH, which is more than the … units a sheet may measure on a side` | `limit`, at `\begin{circuitikz}`: the sheet size, 10485.76 TikZ units, which the circuit and its labels must fit in |
+
+For references, core detects competing annotations, coincident terminals and a side parallel to
+the routed mark. These are `unsupported` at the offending key (R-5.3.7).
 
 The first five are `geometry` errors at the first thing core names, except that a ground comes first
 whenever core names one beside something else: a ground is never moved, so the error is at it (#34).
@@ -886,6 +888,7 @@ in `scripts/check-bundle-size.mjs` saying what was added and how many bytes it m
 | 0.3.0 (#43) | 11 KiB | 10 KiB |
 | 0.3.0 (#47) | 11.5 KiB | 10.5 KiB |
 | 0.5.0 (#53) | 13.5 KiB | 12 KiB |
+| 0.5.0 (#54, #59) | 14.5 KiB | 13 KiB |
 
 ### 8.6 Packaging and runtime
 
