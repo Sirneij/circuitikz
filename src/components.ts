@@ -88,11 +88,11 @@ export const DEFINITIONS: readonly (readonly [readonly string[], Definition])[] 
 	[['american inductor', 'cute inductor'], { ...INDUCTOR }],
 	[['european inductor'], IEC_INDUCTOR],
 	[['battery1', 'battery', 'battery2'], source('B', 'battery')],
-	// The European sources (lines 3939-3947, 3974-3978 and their current twins), symmetric: #47 settled the terminal at
+	// American signs (2369-2388) and arrow (3457-3483) confirm #47 for the symmetric European sources at
 	// the start, positive unless voltage dir=old or RP turns V and sV round; I and sI ignore voltage dir.
-	[['V', 'vsource', 'voltage source', 'european voltage source'], source('V', 'voltage-dc')],
+	[['V', 'vsourceAM', 'american voltage source', 'vsource', 'voltage source', 'european voltage source'], source('V', 'voltage-dc')],
 	[['sV', 'vsourcesin', 'sinusoidal voltage source'], source('V', 'voltage-ac')],
-	[['I', 'isource', 'current source', 'european current source'], source('I', 'current-dc')],
+	[['I', 'isourceAM', 'american current source', 'isource', 'current source', 'european current source'], source('I', 'current-dc')],
 	[['sI', 'isourcesin', 'sinusoidal current source'], source('I', 'current-ac')],
 	[['D', 'diode', 'empty diode', 'full diode'], DIODE],
 	[['zD'], { ...DIODE, variant: 'zener' }],

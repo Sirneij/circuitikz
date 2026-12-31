@@ -37,6 +37,20 @@ const EXEMPT = new Set(['src/ast.ts', 'src/circuit.ts', 'src/index.ts', 'src/typ
 
 const mutants = [
 	{
+		name: 'American voltage alias keeps its voltage poles',
+		file: 'src/components.ts',
+		from: "'vsourceAM', 'american voltage source',",
+		to: "'american voltage source',",
+		tests: ['tests/components.test.ts']
+	},
+	{
+		name: 'American current alias keeps its internal arrow',
+		file: 'src/components.ts',
+		from: "'isourceAM', 'american current source',",
+		to: "'american current source',",
+		tests: ['tests/components.test.ts']
+	},
+	{
 		name: 'a blank line is a paragraph break',
 		file: 'src/lexer.ts',
 		from: "if (lineStart) tokens.push(",

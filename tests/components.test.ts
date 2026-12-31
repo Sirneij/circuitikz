@@ -28,8 +28,8 @@ const unsupported = (what: string) => `${what} is not supported; use the documen
 const expected = (what: string) => `Expected ${what}; correct the statement before converting it.`;
 const presentation = (key: string) => `Presentation option ${key} was ignored; schemd draws its own style.`;
 
-const VOLTAGES = ['V', 'vsource', 'voltage source', 'european voltage source', 'sV', 'vsourcesin', 'sinusoidal voltage source'];
-const CURRENTS = ['I', 'isource', 'current source', 'european current source', 'sI', 'isourcesin', 'sinusoidal current source'];
+const VOLTAGES = ['V', 'vsourceAM', 'american voltage source', 'vsource', 'voltage source', 'european voltage source', 'sV', 'vsourcesin', 'sinusoidal voltage source'];
+const CURRENTS = ['I', 'isourceAM', 'american current source', 'isource', 'current source', 'european current source', 'sI', 'isourcesin', 'sinusoidal current source'];
 const ALIASES: [string, string, string, string, string, string][] = [
 	['R', 'resistor', 'R', 'amber', 'in', 'out'], ['resistor', 'resistor', 'R', 'amber', 'in', 'out'],
 	['american resistor', 'resistor', 'R', 'amber', 'in', 'out'], ['european resistor', 'resistor', 'R', 'amber', 'in', 'out'],
@@ -119,9 +119,9 @@ describe('component kinds (R-4.4.1)', () => {
 		// opposite of what they are, so they stay out (#42); pushbutton and ncpushbutton are shapes, not keys (tectonic).
 		['NCS'], ['Push button'], ['pushbutton'], ['ncpushbutton'], ['nopbc'], ['ncpbo'], ['normally open push button closed'], ['normally closed push button open'], ['NOS'], ['Nos'], ['OSPST'], ['CSPST'], ['SPST'], ['Switch'], ['Closing switch'], ['closingswitch'], ['normal open'], ['switches'],
 		['onos'], ['cnos'], ['oncs'], ['cncs'], ['spdt'], ['toggle switch'], ['ncib'], ['noib'], ['cute open switch'], ['cosw'], ['ccsw'], ['nos*'], ['ospst-'],
-		// American, controlled, DC-only and noise sources stay out (#47); vsourceEU is not one of the names #47 settled. afuse marks one end, which core's fuse cannot;
+		// Controlled, DC-only and noise sources stay out (#47); vsourceEU is not one of the names #47 settled. afuse marks one end, which core's fuse cannot;
 		// core has no ohmmeter, oscilloscope, probe or meter with an arrow (rmeterwa); names match exactly.
-		['american voltage source'], ['american current source'], ['vsourceAM'], ['vsourceEU'], ['cV'], ['cI'], ['csV'], ['sqV'], ['dcvsource'], ['dcisource'], ['nV'], ['Voltage source'],
+		['american controlled voltage source'], ['american controlled current source'], ['isourceam'], ['vsourceEU'], ['cV'], ['cI'], ['csV'], ['sqV'], ['dcvsource'], ['dcisource'], ['nV'], ['Voltage source'],
 		['afuse'], ['asymmetric fuse'], ['ohmmeter'], ['rmeterwa'], ['oscope'], ['iloop'], ['qvprobe'],
 		// #51: a potentiometer's wiper is a third terminal, polar capacitor curves the plate cC draws straight, and core has no
 		// impedance. CircuiTikZ has no rheostat; vcapacitor and ccapacitor are shapes, not keys.
@@ -286,6 +286,8 @@ describe('voltage and current sources (#47, R-4.4.3)', () => {
 		['[voltage dir=EF,voltage dir=old]', ['V1.positive', 'I1.negative', 'B1.negative']]
 	])('under %j V, I and battery1 meet the next resistor at %j', (env, terminals) => {
 		expect(ends(env)).toEqual(terminals);
+		expect(ends(env, 'american voltage source', 'isourceAM')).toEqual(terminals);
+		expect(ends(env, 'vsourceAM', 'american current source')).toEqual(terminals);
 		expect(ends(env, 'sV', 'sI')).toEqual(terminals);
 	});
 

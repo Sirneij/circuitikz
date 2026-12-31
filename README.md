@@ -201,10 +201,10 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 
 | Status | `to[...]` names | `node[...]` names |
 | --- | --- | --- |
-| exact | 35 | 4 |
+| exact | 39 | 4 |
 | presentation | 33 | 2 |
-| rejected | 47 | 5 |
-| unassessed | 465 | 430 |
+| rejected | 45 | 5 |
+| unassessed | 463 | 430 |
 
 | You write | Status | What the converter does |
 | --- | --- | --- |
@@ -224,8 +224,10 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | `to[L]`, `to[inductor]` | presentation | `inductor` | `in` → `out` | `european inductors`: `inductor [standard=iec]` | kept | With no inductor style or under [cute inductors], CircuiTikZ draws the cute inductor's looped coil; core draws plain arcs. |
 | `to[R]`, `to[resistor]` | exact | `resistor` | `in` → `out` | `european resistors`: `resistor [standard=iec]` | kept |  |
 | `to[V]`, `to[european voltage source]`, `to[voltage source]`, `to[vsource]` | presentation | `source [type=voltage-dc]` | `positive` → `negative` | `voltage dir=RP`: `negative` → `positive`; `voltage dir=old`: `negative` → `positive` | text only; refused with `invert` | CircuiTikZ's European voltage source is a circle crossed along the path; core draws its circle with + and −. |
+| `to[american current source]`, `to[isourceAM]` | exact | `source [type=current-dc]` | `positive` → `negative` |  | text only; refused with `invert` |  |
 | `to[american inductor]` | exact | `inductor` | `in` → `out` |  | kept |  |
 | `to[american resistor]` | exact | `resistor` | `in` → `out` |  | kept |  |
+| `to[american voltage source]`, `to[vsourceAM]` | exact | `source [type=voltage-dc]` | `positive` → `negative` | `voltage dir=RP`: `negative` → `positive`; `voltage dir=old`: `negative` → `positive` | text only; refused with `invert` |  |
 | `to[ammeter]` | presentation | `meter [type=ammeter]` | `in` → `out` |  | kept | CircuiTikZ draws a diagonal arrow through the meter; core draws none. |
 | `to[battery]` | presentation | `source [type=battery]` | `positive` → `negative` | `voltage dir=EF`: `negative` → `positive`; `voltage dir=RP`: `negative` → `positive` | text only | CircuiTikZ draws two cells; core draws one. |
 | `to[battery1]` | exact | `source [type=battery]` | `positive` → `negative` | `voltage dir=EF`: `negative` → `positive`; `voltage dir=RP`: `negative` → `positive` | text only |  |
@@ -267,7 +269,7 @@ Every name CircuiTikZ 1.8.7 (`be9cedb`) has, as this release converts it, checke
 | --- | --- |
 | `to[afuse]`, `to[asymmetric fuse]`, `to[ohmmeter]`, `to[rmeterwa]`, `node[eground]`, `node[nground]`, `node[pground]`, `node[rground]`, `node[tground]` | #64 |
 | `to[ageneric]`, `to[american potentiometer]`, `to[cpe]`, `to[european potentiometer]`, `to[fullgeneric]`, `to[generic]`, `to[pC]`, `to[pR]`, `to[polar capacitor]`, `to[potentiometer]`, `to[sgeneric]`, `to[singeneric]`, `to[tfullgeneric]`, `to[tgeneric]`, `to[xgeneric]` | #51 |
-| `to[american controlled current source]`, `to[american controlled voltage source]`, `to[american current source]`, `to[american voltage source]`, `to[cI]`, `to[cV]`, `to[cisource]`, `to[controlled current source]`, `to[controlled voltage source]`, `to[cvsource]`, `to[dcisource]`, `to[dcvsource]`, `to[european controlled current source]`, `to[european controlled voltage source]`, `to[isourceEU]`, `to[isourceN]`, `to[nI]`, `to[nV]`, `to[noise current source]`, `to[noise voltage source]`, `to[vsourceEU]`, `to[vsourceN]` | #47 |
+| `to[american controlled current source]`, `to[american controlled voltage source]`, `to[cI]`, `to[cV]`, `to[cisource]`, `to[controlled current source]`, `to[controlled voltage source]`, `to[cvsource]`, `to[dcisource]`, `to[dcvsource]`, `to[european controlled current source]`, `to[european controlled voltage source]`, `to[isourceEU]`, `to[isourceN]`, `to[nI]`, `to[nV]`, `to[noise current source]`, `to[noise voltage source]`, `to[vsourceEU]`, `to[vsourceN]` | #47 |
 | `to[cncs]`, `to[cnos]`, `to[ncpbo]`, `to[nopbc]`, `to[oncs]`, `to[onos]` | #42 |
 
 | Option | Status | Treatment or decision |
