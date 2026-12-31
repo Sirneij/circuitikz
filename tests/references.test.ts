@@ -76,7 +76,7 @@ describe('source and reference directions on the pinned render (#54, #59)', () =
 		expect(isolated.source).toContain('voltage "E" across R1.out -> C1.in');
 	});
 
-	it.each(['R,i=J,i^=K', 'R,v=V,i=I,v>=U', 'R,v=V,i=I,i>=K', 'I=J,i<=K', 'R,v=', 'R,i=$$', 'R,i^^=J', 'R,v<>_ =U', 'R,v^', 'R,v=\\bad'])('rejects %s without partial output', (keys) => {
+	it.each(['R,i=J,i^=K', 'R,v=V,i=I,v>=U', 'I=J,i<=K', 'R,v=', 'R,i=$$', 'R,i^^=J', 'R,v<>_ =U', 'R,v^', 'R,v=\\bad'])('rejects %s without partial output', (keys) => {
 		const result = convertCircuitikz(wrap(`\\draw (0,0) to[${keys}] (2,0);`));
 		expect(result.ok).toBe(false);
 		expect(result.source).toBeUndefined();
@@ -93,6 +93,15 @@ describe('source and reference directions on the pinned render (#54, #59)', () =
 	])('refuses an ambiguous measurement at the option in %s', (path) => {
 		const { diagnostics } = convertCircuitikz(wrap(`\\draw ${path};`));
 		expect(diagnostics).toContainEqual(expect.objectContaining({ code: 'unsupported', message: expect.stringContaining('unambiguous') }));
+	});
+
+	it('rejects a third mark at its own key even when core could place it on the other side', () => {
+		const result = convertCircuitikz(wrap('\\draw (0,0) to[R,v=V,i=I,i_>=K] (2,0);'));
+		expect(result.diagnostics).toEqual([{
+			code: 'syntax', severity: 'error', line: 2, column: 26, endColumn: 29,
+			message: 'Expected one reference per quantity; correct the statement before converting it.'
+		}]);
+		expect(result.source).toBeUndefined();
 	});
 
 	it('bounds reference count before emission', () => {
